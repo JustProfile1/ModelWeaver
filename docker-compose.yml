@@ -1,0 +1,92 @@
+services:
+  modelweaver-api:
+    build:
+      context: .
+      target: cpu
+    container_name: modelweaver-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      MODELWEAVER_MODE: ${MODELWEAVER_MODE:-demo}
+      MODELWEAVER_VRAM_BUDGET_MB: ${MODELWEAVER_VRAM_BUDGET_MB:-8192}
+      MODELWEAVER_LLAMA_CPP_BASE_URL: http://llama-cpp-server:8080/v1
+      MODELWEAVER_VLLM_BASE_URL: http://vllm-server:8001/v1
+      MODELWEAVER_GPT_SOVITS_URL: http://gpt-sovits:9880
+    volumes:
+      - ./outputs:/app/outputs
+      - ./configs:/app/configs:ro
+    restart: unless-stopped
+
+  llama-cpp-server:
+    image: ghcr.io/ggerganov/llama.cpp:server-cuda
+    container_name: modelweaver-llama-cpp
+    profiles: ["gguf"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models:ro
+    command:
+      - "--model"
+      - "/models/qwen2.5-7b-modelweaver-q4_k_m.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--ctx-size"
+      - "4096"
+      - "--n-gpu-layers"
+      - "99"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  vllm-server:
+    image: vllm/vllm-openai:v0.6.3
+    container_name: modelweaver-vllm
+    profiles: ["vllm"]
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./models:/models:ro
+      - ./checkpoints:/checkpoints:ro
+    command:
+      - "--model"
+      - "Qwen/Qwen2.5-1.5B-Instruct"
+      - "--port"
+      - "8001"
+      - "--gpu-memory-utilization"
+      - "0.75"
+      - "--max-model-len"
+      - "4096"
+      - "--enable-lora"
+      - "--lora-modules"
+      - "sft=/checkpoints/qwen2_5_1_5b_lora_sft sft_dpo=/checkpoints/qwen2_5_1_5b_lora_dpo"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  gpt-sovits:
+    image: breakstring/gpt-sovits:latest
+    container_name: modelweaver-gpt-sovits
+    profiles: ["multimodal"]
+    ports:
+      - "9880:9880"
+    environment:
+      IS_HALF: "true"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

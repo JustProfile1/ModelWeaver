@@ -1,0 +1,99 @@
+# ModelWeaver Unified Cloud + Edge Model Registry & Cost Catalog
+# Pricing is in USD per 1,000,000 tokens. Local edge models have $0 API cost.
+
+default_local_variant: sft_dpo
+default_cloud_variant: cloud
+
+models:
+  base:
+    display_name: "Qwen2.5-7B-Instruct (Base)"
+    tier: edge
+    backend: vllm
+    model_id: "Qwen/Qwen2.5-7B-Instruct"
+    base_url_env: "MODELWEAVER_VLLM_BASE_URL"
+    quantization: "nf4"
+    vram_mb: 5600
+    input_cost_per_1m: 0.0
+    output_cost_per_1m: 0.0
+    description: "Unaligned base Qwen2.5-7B-Instruct model used as evaluation baseline."
+
+  sft:
+    display_name: "Qwen2.5-7B-QLoRA (Stage-1 SFT)"
+    tier: edge
+    backend: vllm
+    model_id: "qwen2_5_7b_sft"
+    adapter_path: "checkpoints/qwen2_5_7b_qlora_sft"
+    base_url_env: "MODELWEAVER_VLLM_BASE_URL"
+    quantization: "nf4+lora"
+    vram_mb: 5850
+    input_cost_per_1m: 0.0
+    output_cost_per_1m: 0.0
+    description: "Stage-1 QLoRA SFT aligned on vertical enterprise IT ops & JSON tool-call corpus."
+
+  sft_dpo:
+    display_name: "Qwen2.5-7B-QLoRA (Stage-2 SFT+DPO)"
+    tier: edge
+    backend: vllm
+    model_id: "qwen2_5_7b_sft_dpo"
+    adapter_path: "checkpoints/qwen2_5_7b_qlora_dpo"
+    base_url_env: "MODELWEAVER_VLLM_BASE_URL"
+    quantization: "nf4+lora"
+    vram_mb: 5850
+    input_cost_per_1m: 0.0
+    output_cost_per_1m: 0.0
+    description: "Two-stage SFT + DPO aligned model optimizing strict JSON compliance, conciseness, and safety."
+
+  gguf_q4:
+    display_name: "Qwen2.5-7B-SFT-DPO (GGUF Q4_K_M)"
+    tier: edge
+    backend: llama_cpp
+    model_id: "qwen2.5-7b-modelweaver-q4_k_m.gguf"
+    gguf_path: "outputs/gguf/qwen2.5-7b-modelweaver-q4_k_m.gguf"
+    base_url_env: "MODELWEAVER_LLAMA_CPP_BASE_URL"
+    quantization: "Q4_K_M"
+    vram_mb: 4750
+    input_cost_per_1m: 0.0
+    output_cost_per_1m: 0.0
+    description: "Merged LoRA weights exported via llama.cpp to 4-bit Q4_K_M GGUF for low-VRAM edge inference."
+
+  qwen1_5b_sft_dpo:
+    display_name: "Qwen2.5-1.5B-LoRA (SFT+DPO Ultra-Light)"
+    tier: edge
+    backend: transformers_peft
+    model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+    adapter_path: "checkpoints/qwen2_5_1_5b_lora_dpo"
+    quantization: "bf16+lora"
+    vram_mb: 3350
+    input_cost_per_1m: 0.0
+    output_cost_per_1m: 0.0
+    description: "Ultra-light 1.5B LoRA SFT+DPO edge variant leaving >4.5GB headroom on 8GB GPUs."
+
+  cloud:
+    display_name: "Cloud Frontier Planner & Verifier"
+    tier: cloud
+    backend: openai
+    model_id: "gpt-4o-mini"
+    base_url_env: "MODELWEAVER_CLOUD_API_BASE"
+    api_key_env: "MODELWEAVER_CLOUD_API_KEY"
+    quantization: "cloud_api"
+    vram_mb: 0
+    input_cost_per_1m: 2.50
+    output_cost_per_1m: 10.00
+    description: "High-capability cloud model reserved for task decomposition, final verification, and complex escalation."
+
+multimodal_slots:
+  qwen2_vl_2b:
+    display_name: "Qwen2-VL-2B-Instruct (Vision)"
+    model_id: "Qwen/Qwen2-VL-2B-Instruct"
+    vram_mb: 4300
+    evict_after_task: true
+  whisper_small:
+    display_name: "Whisper-small (ASR)"
+    model_id: "openai/whisper-small"
+    vram_mb: 1150
+    evict_after_task: true
+  gpt_sovits:
+    display_name: "GPT-SoVITS (Voice Cloning TTS)"
+    model_id: "gpt-sovits-v2"
+    vram_mb: 2800
+    evict_after_task: true

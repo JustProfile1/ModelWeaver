@@ -1,0 +1,58 @@
+### ModelWeaver Stage-2: Qwen2.5-7B-Instruct 4-bit NF4 QLoRA DPO
+### Builds on Stage-1 SFT LoRA adapter; uses implicit PEFT reference model to stay <= 8GB VRAM
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+adapter_name_or_path: checkpoints/qwen2_5_7b_qlora_sft
+trust_remote_code: true
+quantization_bit: 4
+quantization_method: bitsandbytes
+double_quantization: true
+quantization_type: nf4
+
+### method
+stage: dpo
+do_train: true
+finetuning_type: lora
+create_new_adapter: false
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+pref_beta: 0.1
+pref_loss: sigmoid
+
+### dataset
+dataset: modelweaver_ops_dpo
+eval_dataset: modelweaver_ops_dpo_val
+dataset_dir: outputs/processed_data
+template: qwen
+cutoff_len: 1024
+max_samples: 5000
+overwrite_cache: true
+preprocessing_num_workers: 4
+
+### output
+output_dir: checkpoints/qwen2_5_7b_qlora_dpo
+logging_steps: 10
+save_steps: 100
+plot_loss: true
+overwrite_output_dir: true
+
+### train (8GB VRAM memory-safe profile)
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 5.0e-6
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+optim: paged_adamw_8bit
+gradient_checkpointing: true
+max_grad_norm: 1.0
+ddp_timeout: 180000000
+
+### eval
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 100

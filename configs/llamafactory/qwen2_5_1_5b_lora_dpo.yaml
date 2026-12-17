@@ -1,0 +1,53 @@
+### ModelWeaver Stage-2: Qwen2.5-1.5B-Instruct BF16 LoRA DPO
+### Aligns Stage-1 1.5B SFT adapter with preference pairs under 8GB VRAM
+
+### model
+model_name_or_path: Qwen/Qwen2.5-1.5B-Instruct
+adapter_name_or_path: checkpoints/qwen2_5_1_5b_lora_sft
+trust_remote_code: true
+
+### method
+stage: dpo
+do_train: true
+finetuning_type: lora
+create_new_adapter: false
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+pref_beta: 0.1
+pref_loss: sigmoid
+
+### dataset
+dataset: modelweaver_ops_dpo
+eval_dataset: modelweaver_ops_dpo_val
+dataset_dir: outputs/processed_data
+template: qwen
+cutoff_len: 1536
+max_samples: 5000
+overwrite_cache: true
+preprocessing_num_workers: 4
+
+### output
+output_dir: checkpoints/qwen2_5_1_5b_lora_dpo
+logging_steps: 10
+save_steps: 100
+plot_loss: true
+overwrite_output_dir: true
+
+### train
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 5.0e-6
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+optim: adamw_torch
+gradient_checkpointing: true
+max_grad_norm: 1.0
+
+### eval
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 100

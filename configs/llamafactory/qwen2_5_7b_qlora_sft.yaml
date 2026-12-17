@@ -1,0 +1,55 @@
+### ModelWeaver Stage-1: Qwen2.5-7B-Instruct 4-bit NF4 QLoRA SFT
+### Tuned for consumer 8GB VRAM GPUs (e.g., RTX 4060 / 3070 Laptop 8GB)
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+trust_remote_code: true
+quantization_bit: 4
+quantization_method: bitsandbytes
+double_quantization: true
+quantization_type: nf4
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+use_rslora: false
+
+### dataset
+dataset: modelweaver_ops_sft
+eval_dataset: modelweaver_ops_sft_val
+dataset_dir: outputs/processed_data
+template: qwen
+cutoff_len: 1024
+max_samples: 10000
+overwrite_cache: true
+preprocessing_num_workers: 4
+
+### output
+output_dir: checkpoints/qwen2_5_7b_qlora_sft
+logging_steps: 10
+save_steps: 200
+plot_loss: true
+overwrite_output_dir: true
+
+### train (8GB VRAM memory-safe profile)
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.5e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+bf16: true
+optim: paged_adamw_8bit
+gradient_checkpointing: true
+max_grad_norm: 1.0
+ddp_timeout: 180000000
+
+### eval
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 200

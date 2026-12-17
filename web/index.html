@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModelWeaver · 大模型轻量化微调评估与云边协同多模态平台</title>
+  <link rel="stylesheet" href="/web/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">MW</div>
+        <div>
+          <h1>ModelWeaver</h1>
+          <p>Lightweight SFT+DPO · Automated Evaluation · Cloud-Edge LangGraph · 8GB VRAM Multimodal</p>
+        </div>
+      </div>
+      <div class="status-cluster">
+        <span class="badge" id="mode-badge">MODE: --</span>
+        <span class="badge accent" id="active-variant-badge">EDGE: --</span>
+        <span class="badge emerald" id="vram-badge">VRAM: 0 / 8192 MiB</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="orchestrator">Cloud-Edge Orchestrator</button>
+      <button class="tab-btn" data-tab="multimodal">8GB GPU Mutex &amp; Multimodal</button>
+      <button class="tab-btn" data-tab="evaluation">Evaluation Benchmark</button>
+      <button class="tab-btn" data-tab="vram-calc">8GB Training VRAM Estimator</button>
+      <button class="tab-btn" data-tab="models">Model Hot-Switch Registry</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: Cloud-Edge LangGraph Orchestrator -->
+      <section class="tab-panel active" id="tab-orchestrator">
+        <div class="panel-grid two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>LangGraph StateGraph + Send Fan-Out</h2>
+              <span class="chip">Cloud Planner → Parallel Edge Workers → Cloud Verifier</span>
+            </div>
+            <label class="field-label" for="orch-query">Enterprise Cloud-Ops Multi-Subtask Request</label>
+            <textarea id="orch-query" rows="4">华东生产集群 checkout-api 502 错误率飙升至 24%，主库连接池接近满载，请完成工单分派、生成安全的扩容演练参数，并核查生产库处置合规要求。</textarea>
+
+            <div class="controls-row">
+              <div>
+                <label class="field-label" for="orch-variant">Edge Variant</label>
+                <select id="orch-variant">
+                  <option value="">Use Active Local Variant</option>
+                  <option value="base">base (Qwen2.5-7B Base)</option>
+                  <option value="sft">sft (Stage-1 QLoRA SFT)</option>
+                  <option value="sft_dpo">sft_dpo (Stage-2 SFT+DPO)</option>
+                  <option value="gguf_q4">gguf_q4 (4-bit Q4_K_M GGUF)</option>
+                  <option value="qwen1_5b_sft_dpo">qwen1_5b_sft_dpo (1.5B Ultra-Light)</option>
+                </select>
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="orch-escalation" checked />
+                Enable Selective Cloud Escalation
+              </label>
+              <button class="btn primary" id="btn-run-orch">Execute Cloud-Edge DAG</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Real-Time API Cost Control Telemetry</h2>
+              <span class="chip emerald" id="cost-savings-chip">Savings: --%</span>
+            </div>
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <span class="k-label">Edge Offload Ratio</span>
+                <strong class="k-val" id="kpi-offload">--%</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="k-label">Cloud Escalations</span>
+                <strong class="k-val" id="kpi-escalations">0</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="k-label">Hybrid Cost (USD)</span>
+                <strong class="k-val" id="kpi-hybrid-cost">$0.0000</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="k-label">All-Cloud Baseline</span>
+                <strong class="k-val" id="kpi-cloud-cost">$0.0000</strong>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span>Cloud API Cost Savings</span>
+                <span id="savings-bar-label">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill emerald" id="savings-bar-fill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="trace-list" id="orch-trace"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Parallel Edge Worker Fan-Out Results</h2>
+            <span class="muted" id="orch-plan-summary">Run a request to inspect Send API subtask results.</span>
+          </div>
+          <div class="subtasks-grid" id="orch-subtasks"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 8GB GPU Mutex Scheduler & Multimodal -->
+      <section class="tab-panel" id="tab-multimodal">
+        <div class="panel-grid two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Low-VRAM Multimodal Pipeline</h2>
+              <span class="chip">Whisper-small + Qwen2-VL-2B + GGUF + GPT-SoVITS</span>
+            </div>
+            <label class="field-label" for="mm-prompt">Multimodal Incident Context</label>
+            <textarea id="mm-prompt" rows="3">华东集群 checkout-api 发生 502 支付异常，请结合监控截图与值班语音生成工单分派并合成语音播报。</textarea>
+            <div class="controls-row">
+              <label class="checkbox-inline"><input type="checkbox" id="mm-asr" checked /> Whisper-small ASR (1150 MiB)</label>
+              <label class="checkbox-inline"><input type="checkbox" id="mm-vision" checked /> Qwen2-VL-2B Vision (4300 MiB)</label>
+              <label class="checkbox-inline"><input type="checkbox" id="mm-tts" checked /> GPT-SoVITS TTS (2800 MiB)</label>
+            </div>
+            <div class="controls-row">
+              <button class="btn primary" id="btn-run-mm">Run Serialized Multimodal Workflow</button>
+              <button class="btn secondary" id="btn-evict-all">Evict All GPU Slots</button>
+            </div>
+            <div id="mm-outputs" class="mm-outputs"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Shared GPU Mutex &amp; 8GB VRAM Timeline</h2>
+              <span class="chip emerald" id="oom-badge">OOM Guard Active</span>
+            </div>
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <span class="k-label">Scheduled Peak VRAM</span>
+                <strong class="k-val" id="gpu-peak">0 MiB</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="k-label">Unscheduled Concurrent</span>
+                <strong class="k-val warn" id="gpu-unsched">0 MiB</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="k-label">VRAM Saved</span>
+                <strong class="k-val emerald-txt" id="gpu-saved">0 MiB</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="k-label">Total Evictions</span>
+                <strong class="k-val" id="gpu-evictions">0</strong>
+              </div>
+            </div>
+            <div id="vram-timeline-chart" class="svg-host"></div>
+            <div id="gpu-slots-list" class="slots-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Comparative Evaluation Benchmark -->
+      <section class="tab-panel" id="tab-evaluation">
+        <div class="card">
+          <div class="card-head">
+            <h2>Comparative Evaluation Matrix (Base → SFT → SFT+DPO → GGUF Q4)</h2>
+            <button class="btn primary" id="btn-run-eval">Re-Run Benchmark (16 Cases)</button>
+          </div>
+          <div id="eval-table-host"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 8GB Training VRAM Estimator -->
+      <section class="tab-panel" id="tab-vram-calc">
+        <div class="panel-grid two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>8GB Consumer GPU Training Budget Calculator</h2>
+              <span class="chip">FP16 vs LoRA vs 4-bit NF4 QLoRA</span>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="v-model">Base Model</label>
+                <select id="v-model">
+                  <option value="Qwen2.5-7B-Instruct">Qwen2.5-7B-Instruct (7.62B)</option>
+                  <option value="Qwen2.5-3B-Instruct">Qwen2.5-3B-Instruct (3.09B)</option>
+                  <option value="Qwen2.5-1.5B-Instruct">Qwen2.5-1.5B-Instruct (1.54B)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="v-stage">Alignment Stage</label>
+                <select id="v-stage">
+                  <option value="sft">Stage-1 SFT</option>
+                  <option value="dpo">Stage-2 DPO (Implicit PEFT Ref)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="v-method">Method</label>
+                <select id="v-method">
+                  <option value="qlora_nf4">4-bit NF4 QLoRA</option>
+                  <option value="lora_bf16">BF16 LoRA</option>
+                  <option value="full_fp16">Full Fine-Tuning (FP16)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="v-optim">Optimizer</label>
+                <select id="v-optim">
+                  <option value="paged_adamw_8bit">paged_adamw_8bit</option>
+                  <option value="adamw_torch">adamw_torch (32-bit)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="v-seq">Cutoff Seq Len</label>
+                <input id="v-seq" type="number" value="1024" min="256" max="4096" step="256" />
+              </div>
+              <div>
+                <label class="field-label" for="v-bs">Per-Device Batch Size</label>
+                <input id="v-bs" type="number" value="1" min="1" max="8" />
+              </div>
+            </div>
+            <div class="controls-row">
+              <label class="checkbox-inline"><input type="checkbox" id="v-gc" checked /> Gradient Checkpointing</label>
+              <button class="btn primary" id="btn-calc-vram">Calculate VRAM Breakdown</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>VRAM Breakdown &amp; 3-Method Comparison</h2>
+              <span class="chip" id="vram-fit-chip">--</span>
+            </div>
+            <div id="vram-calc-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Zero-Downtime Model Hot-Switch Registry -->
+      <section class="tab-panel" id="tab-models">
+        <div class="card">
+          <div class="card-head">
+            <h2>Zero-Downtime Edge Model Hot-Switch Registry</h2>
+            <span class="muted">Switch active local variant without restarting FastAPI or LangGraph orchestrator</span>
+          </div>
+          <div id="models-grid" class="models-grid"></div>
+          <h3 style="margin-top:20px;font-size:14px;color:#94a3b8;">Hot-Switch Audit Log</h3>
+          <div id="switch-history" class="trace-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/web/app.js"></script>
+</body>
+</html>
